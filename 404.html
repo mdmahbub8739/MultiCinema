@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Multiflix</title>
+<script>
+  // GitHub Pages SPA fallback — preserves clean URLs.
+  // Captures the requested path and reloads /index.html with it,
+  // where the app's router will pick it up.
+  (function () {
+    var path = location.pathname + location.search + location.hash;
+    sessionStorage.setItem('multiflix:redirect', path);
+    location.replace('/');
+  })();
+</script>
+</head>
+<body></body>
+</html>

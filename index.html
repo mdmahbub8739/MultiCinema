@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#070709">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Multiflix — Cinema, on demand.</title>
+<meta name="description" content="A cinematic streaming experience. Browse, discover, and watch — beautifully.">
+
+<!-- Base for History API routing (no hashes in URL) -->
+<base href="/">
+
+<link rel="icon" type="image/png" href="https://i.ibb.co.com/wZ8xtP2B/multiflix-logojpg.png">
+<link rel="apple-touch-icon" href="https://i.ibb.co.com/wZ8xtP2B/multiflix-logojpg.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://image.tmdb.org" crossorigin>
+<link rel="preconnect" href="https://api.themoviedb.org">
+
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Ambient mesh background -->
+<div class="mesh" aria-hidden="true">
+  <div class="mesh__layer mesh__layer--a"></div>
+  <div class="mesh__layer mesh__layer--b"></div>
+  <div class="mesh__layer mesh__layer--c"></div>
+  <div class="mesh__grain"></div>
+</div>
+
+<!-- Cursor spotlight (desktop only) -->
+<div class="cursor-spot" id="cursorSpot" aria-hidden="true"></div>
+
+<!-- Splash -->
+<div class="splash" id="splash">
+  <div class="splash__inner">
+    <img class="splash__logo" src="https://i.ibb.co.com/wZ8xtP2B/multiflix-logojpg.png" alt="Multiflix" draggable="false">
+    <div class="splash__word">Mul<em>ti</em>flix</div>
+    <div class="splash__tag">Cinema, on demand</div>
+    <div class="splash__loader"><span></span></div>
+  </div>
+</div>
+
+<!-- TOP NAV -->
+<header class="topnav">
+  <a class="brand" href="/" data-link>
+    <img class="brand__logo" src="https://i.ibb.co.com/wZ8xtP2B/multiflix-logojpg.png" alt="" draggable="false">
+    <span class="brand__name">Mul<em>ti</em>flix</span>
+  </a>
+
+  <nav class="topnav__links" id="topnavLinks">
+    <a href="/" data-link data-route="home">Home</a>
+    <a href="/movies" data-link data-route="movies">Films</a>
+    <a href="/tv" data-link data-route="tv">Series</a>
+    <a href="/people" data-link data-route="people">People</a>
+    <a href="/list" data-link data-route="list">My List</a>
+  </nav>
+
+  <div class="topnav__tools">
+    <button class="icon-btn" id="searchBtn" aria-label="Search"><i class="ri-search-2-line"></i></button>
+    <button class="icon-btn" id="themeBtn" aria-label="Switch accent"><i class="ri-contrast-2-line"></i></button>
+  </div>
+</header>
+
+<!-- BOTTOM NAV (mobile) -->
+<nav class="bottomnav" id="bottomNav">
+  <a href="/" data-link data-route="home"><i class="ri-home-5-line"></i><span>Home</span></a>
+  <a href="/movies" data-link data-route="movies"><i class="ri-film-line"></i><span>Films</span></a>
+  <a href="/tv" data-link data-route="tv"><i class="ri-tv-2-line"></i><span>Series</span></a>
+  <a href="/people" data-link data-route="people"><i class="ri-team-line"></i><span>People</span></a>
+  <a href="/list" data-link data-route="list"><i class="ri-bookmark-line"></i><span>List</span></a>
+</nav>
+
+<!-- ROUTE VIEW -->
+<main class="view" id="view"></main>
+
+<!-- PERSISTENT PLAYER HOST
+     The iframe inside is NEVER destroyed during minimize/expand —
+     it is only repositioned via CSS transforms so playback continues. -->
+<div id="player-host" class="player-host" data-mode="hidden" aria-hidden="true">
+  <div class="player-host__frame" id="playerFrame">
+    <div class="player-host__loader" id="playerLoader">
+      <div class="player-host__loader-bg" id="playerLoaderBg"></div>
+      <div class="player-host__loader-veil"></div>
+      <div class="player-host__loader-spinner"><span></span><span></span><span></span></div>
+      <div class="player-host__loader-status" id="playerLoaderStatus"></div>
+    </div>
+  </div>
+
+  <!-- Mini-mode chrome (only visible in mini mode, fades in on hover) -->
+  <div class="player-host__chrome" aria-hidden="true">
+    <div class="player-host__chrome-veil"></div>
+    <div class="player-host__grip"></div>
+    <button class="player-host__btn player-host__btn--expand" id="miniExpand" aria-label="Expand"><i class="ri-fullscreen-line"></i></button>
+    <button class="player-host__btn player-host__btn--close" id="miniClose" aria-label="Close"><i class="ri-close-line"></i></button>
+    <!-- Transparent shield: captures drag + tap-to-expand over the iframe -->
+    <div class="player-host__shield" id="miniShield"></div>
+  </div>
+</div>
+
+<!-- SEARCH OVERLAY -->
+<aside class="search" id="search" aria-hidden="true">
+  <div class="search__head">
+    <i class="ri-search-2-line"></i>
+    <input id="searchInput" type="text" placeholder="Search films, series, people…" autocomplete="off" spellcheck="false">
+    <button class="icon-btn" id="searchClose" aria-label="Close"><i class="ri-close-line"></i></button>
+  </div>
+  <div class="search__body">
+    <div class="search__suggest" id="searchSuggest">
+      <div class="search__sectiontitle">Try a vibe</div>
+      <div class="search__chips" id="searchChips"></div>
+      <div class="search__sectiontitle" style="margin-top:28px">Trending now</div>
+      <div class="search__trending" id="searchTrending"></div>
+    </div>
+    <div class="search__results" id="searchResults" hidden></div>
+  </div>
+</aside>
+
+<!-- TOAST -->
+<div class="toast" id="toast" aria-live="polite"></div>
+
+<!-- THEME / ACCENT SHEET -->
+<div class="sheet" id="themeSheet" aria-hidden="true">
+  <div class="sheet__panel">
+    <h3>Choose your accent</h3>
+    <p>Tints every gradient, glow, and highlight across the app.</p>
+    <div class="palette" id="palette"></div>
+    <button class="btn-ghost" id="themeClose">Done</button>
+  </div>
+</div>
+
+<script src="player.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
